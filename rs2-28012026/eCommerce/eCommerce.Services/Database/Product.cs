@@ -1,3 +1,5 @@
+using System;
+using System.Collections.Generic;
 using System.ComponentModel.DataAnnotations;
 using System.ComponentModel.DataAnnotations.Schema;
 
@@ -61,6 +63,7 @@ namespace eCommerce.Services.Database
         // Navigation property for cart items
         public ICollection<CartItem> CartItems { get; set; } = new List<CartItem>();
         public ICollection<ProductDiscount> ProductDiscounts { get; set; } = new List<ProductDiscount>();
+
         [MaxLength(1000)]
         public string ProductState { get; set; } = string.Empty;
     }

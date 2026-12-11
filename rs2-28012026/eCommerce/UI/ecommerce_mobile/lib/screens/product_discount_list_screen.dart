@@ -1,14 +1,15 @@
-import 'dart:collection';
-import 'package:ecommerce_mobile/models/product.dart';
+import 'package:ecommerce_mobile/layouts/master_screen.dart';
 import 'package:ecommerce_mobile/providers/product_discount_provider.dart';
 import 'package:ecommerce_mobile/providers/product_provider.dart';
-import 'package:ecommerce_mobile/utils/utils_widgets.dart';
+import 'package:ecommerce_mobile/screens/product_discount_add_screen.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
-import '../models/product_discount.dart';
-import 'package:ecommerce_mobile/screens/product_discount_add_screen.dart';
 
-class DiscountedProduct {
+import '../models/product.dart';
+import '../models/product_discount.dart';
+import '../utils/utils_widgets.dart';
+
+class DiscountedProduct{
   final Product product;
   final ProductDiscount discount;
 
@@ -25,266 +26,219 @@ class ProductDiscountListScreen extends StatefulWidget {
 }
 
 class _ProductDiscountListScreenState extends State<ProductDiscountListScreen> {
+  late ProductDiscountProvider _discountProvider;
   late ProductProvider _productProvider;
-  late ProductDiscountProvider _productDiscountProvider;
 
   List<DiscountedProduct> discountedProducts = [];
-  bool isLoading = true;
   
-  String _searchText = '';
+  bool isLoading = true;
+  String searchText = '';
+ 
 
   @override
   void initState() {
     // TODO: implement initState
     super.initState();
 
+    _discountProvider = context.read<ProductDiscountProvider>();
     _productProvider = context.read<ProductProvider>();
-    _productDiscountProvider = context.read<ProductDiscountProvider>();
-
     _loadDiscountedProducts();
-    
   }
-
- 
-  final ScrollController _scrollController = ScrollController();
 
   Future<void> _loadDiscountedProducts() async {
     try {
-      final discounts = await _productDiscountProvider.fetchProductDiscounts();
-      final now = DateTime.now().toUtc();
+       final productResult = await _productProvider.get(
+      filter: {
+        'page': 1,
+        'pageSize': 100,
+        'includeAssets': true,
+      },
+    );
+    final discountsResult = await _discountProvider.get();
+    final discounts = discountsResult.items ?? [];
 
-      final activeDiscounts = discounts.where((discount) {
-        return discount.productId != null &&
-        discount.fromDate != null &&
-        discount.toDate != null &&
-        discount.discount != null &&
-        !discount.fromDate!.isAfter(now) &&
-        !discount.toDate!.isBefore(now);
-      });
+    final products = productResult.items ?? [];
+    final loaded = <DiscountedProduct>[];
 
-      final loadedItems = <DiscountedProduct>[];
-      
-      for (final discount in activeDiscounts) {
-        final product =  await _productProvider.getById(discount.productId!);
+    for (final discount in discounts) {
+      final from = discount.fromDate;
+      final to = discount.toDate;
 
-        loadedItems.add(
-          DiscountedProduct(product: product, discount: discount)
-        );
+      if(from == null || to == null){
+        continue;
       }
 
-      if(!mounted) return;
+      for (final product in products) {
+        if(product.id == discount.productId) {
+          loaded.add(
+            DiscountedProduct(
+              product: product,
+              discount: discount,
+            ),
+          );
+          break;
+        }
+      }
+    }
+    if(!mounted) return;
       setState(() {
-        discountedProducts = loadedItems;
-        isLoading = false;
-      });
-    } on Exception catch (e) {
-
-      if(!mounted) return;
-      setState(() {
+        discountedProducts = loaded;
         isLoading = false;
       });
       
-      alertBox(context, 'Error', e.toString());
+    } catch (e) {
+      if (!mounted) return;
+      setState(() {
+        isLoading = false;
+      });
+      alertBox(context, 'Greška', e.toString());
     }
-  }
-
-  List<DiscountedProduct> get _filteredProducts {
-    final query = _searchText.trim().toLowerCase();
-
-    if(query.isEmpty){
-      return discountedProducts;
-    }
-
-    return discountedProducts.where((item) {
-      final name = item.product.name?.toLowerCase() ?? '';
-      return name.contains(query);
-    }).toList();
-
-
-  }
-
-  double get _totalSaving {
-    return _filteredProducts.fold<double>(0, (total, item) {
-      final price = item.product.price ?? 0;
-      final percent = item.discount.discount ?? 0;
-
-      return total + price*percent/100;
-    });
   }
 
   @override
   Widget build(BuildContext context) {
-    return SafeArea(
+    return MasterScreen(
+      title: "Proizvodi sa popustom",
       child: Column(
         children: [
           _buildSearch(),
-          isLoading ? CircularProgressIndicator() : _buildProductsGrid(context),
+          SizedBox(height: 20,),
+          isLoading ? CircularProgressIndicator() : buildProductList(),
 
+          if(!isLoading)
           Padding(padding: const EdgeInsets.all(16),
-          child: Text('Ukupna ušteda: ${_totalSaving.toStringAsFixed(2)} \$',
-          style: const TextStyle(
-            fontSize: 18,
-            fontWeight: FontWeight.bold,
+          child: Text('Ukupna ušteda: ${totalSavings.toStringAsFixed(2)} \$'),
           ),
-          ),
-          )
         ],
       ),
     );
   }
 
-  Expanded _buildProductsGrid(BuildContext context) {
-    final visibleProducts = _filteredProducts;
-    return Expanded(
-      child: Padding(
-        padding: const EdgeInsets.fromLTRB(8.0, 0.0, 8.0, 0.0),
-        child: GridView.builder(
-          controller: _scrollController,
-          itemCount: visibleProducts.length,
-          gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
-            crossAxisCount: 2,
-            crossAxisSpacing: 5,
-            childAspectRatio: 0.6,
-          ),
-          itemBuilder: (_, int index) {
-            final item = visibleProducts[index];
-            final product = item.product;
-            final discountedPercent = item.discount.discount ?? 0;
-            final originalPrice = product.price ?? 0;
-            final discountedPrice = originalPrice * (1 - discountedPercent/100);
-            final fromDate = item.discount.fromDate?.toLocal().toString().split(' ').first ?? '';
-            final toDate = item.discount.toDate?.toLocal().toString().split(' ').first ?? '';
-  
+  double get totalSavings {
+    return filteredProducts.fold<double>(0, (total, item) {
+      final price = item.product.price ?? 0;
+      final percent = item.discount.discount ?? 0;
 
-            return InkWell(
-              onTap: () async {
-                final updated = await Navigator.push<bool>(
+      return total + price * percent/100;
+    });
+  }
+
+  Padding _buildSearch() {
+    return Padding(
+          padding: const EdgeInsets.all(8.0),
+          child: Row(
+            children: [
+              Expanded(
+                child: TextField(
+                  decoration: const InputDecoration(
+                    labelText: 'Pretražite proizvod',
+                    prefixIcon: Icon(Icons.search),
+                  ),
+                  onChanged:(value) {
+                    setState(() {
+                      searchText = value;
+                    });
+                  },
+                ),
+                
+              ),
+              SizedBox(width: 10),
+              ElevatedButton(onPressed: () async{
+                var added = await Navigator.push<bool>(
                   context,
                   MaterialPageRoute(
-                    builder: (_) => ProductDiscountAddScreen(
-                      discount: item.discount,
-                    ), 
-                  ),
-                );
-                if (updated == true) {
-                  await _loadDiscountedProducts();
-                }
-              },
-              child: Column(
-                children: [
-                  SizedBox(
-                    height: 200,
+                    builder: (_) => ProductDiscountAddScreen())
+                    );
+                    if(added == true) _loadDiscountedProducts();
+              }, child: Text("Dodaj popust"))
+            ],
+          ),
+        );
+  }
+
+  List<DiscountedProduct> get filteredProducts {
+    final query = searchText.trim().toLowerCase();
+    
+    return discountedProducts.where((item) {
+      return (item.product.name ?? '').toLowerCase().contains(query);
+    }).toList();
+  }
+
+
+  Expanded buildProductList() {
+    return Expanded(
+      child: ListView.builder(
+        itemCount: filteredProducts.length,
+        itemBuilder: (context, index) {
+          final item = filteredProducts[index];
+          final product = item.product;
+          final discount = item.discount;
+
+          final percent = discount.discount ?? 0;
+          final oldPrice = product.price ?? 0;
+          final newPrice = oldPrice * (1 - percent/100);
+
+          final  from = discount.fromDate?.toLocal().toString().split(' ').first ?? '';
+          final  to = discount.toDate?.toLocal().toString().split(' ').first ?? '';
+        
+          return Card(
+            margin: const EdgeInsets.only(bottom: 8),
+            child: ListTile(
+              leading: SizedBox(
+                  height: 60,
+                  width: 60,
                     child: product.assets.firstOrNull != null
                         ? imageFromBase64String(
                             product.assets[0].base64Content!,
                           )
                         : placeholderImage(),
                   ),
-                  SizedBox(height: 8.0),
-                  Row(
-                    mainAxisAlignment: MainAxisAlignment.start,
-                    children: [
-                      Expanded(
-                        child: Text(
-                          product.name ?? "No name",
-                          overflow: TextOverflow.ellipsis,
-                          style: TextStyle(fontSize: 18),
-                        ),
+              title: Text(product.name ?? 'Bez naziva'),
+              subtitle: Padding(
+                padding: const EdgeInsets.only(top: 8),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      '${oldPrice.toStringAsFixed(2)} \$',
+                        style: const TextStyle( decoration: TextDecoration.lineThrough),
                       ),
-                      IconButton(
-                        icon: const Icon(Icons.delete),
-                        onPressed: item.discount.id == null ? null
-                        : () => _deleteDiscount(item.discount.id!),
-                      ),
-                    ],
-                  ),
-                  SizedBox(height: 4.0),
-                  Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
+                      Text('Popust: $percent %'),
                       Text(
-                        '${originalPrice.toStringAsFixed(2)} \$',
-                        style: const TextStyle(
-                          decoration: TextDecoration.lineThrough,
-                          color: Colors.grey
-                        ),
-                      ),
-                      Text('Popust: ${discountedPercent.toString()}%'),
-                      Text(
-                        '${discountedPrice.toStringAsFixed(2)} \$',
+                        'Nova cijena ${newPrice.toStringAsFixed(2)} \$',
                         style: const TextStyle(fontWeight: FontWeight.bold),
                       ),
-                      Text('Važi: $fromDate - $toDate'),
-                    ],
-                  )
-                ],
+                      Text('Važi: $from - $to'),
+                  ],
+                )
               ),
-            );
-          },
-        ),
-      ),
-    );
-  }
-
-Padding _buildSearch() {
-    return Padding(
-      padding: const EdgeInsets.fromLTRB(16.0, 16.0, 16.0, 12.0),
-      child: Row(
-        children: [
-          Expanded(
-            child: TextField(
-              decoration: InputDecoration(
-                hintText: 'Search products',
-                prefixIcon: Icon(Icons.search),
-                contentPadding: EdgeInsets.symmetric(
-                  vertical: 14.0,
-                  horizontal: 16.0,
+              trailing: IconButton(
+                icon: Icon(Icons.delete),
+                onPressed: () => _deleteDiscount(discount.id!),
                 ),
-                border: OutlineInputBorder(
-                  borderRadius: BorderRadius.circular(28.0),
-                  borderSide: BorderSide.none,
-                ),
-                filled: true,
-                fillColor: Colors.grey[300],
-              ),
-              onChanged: (value) {
-                  setState(() {
-                    _searchText = value;
-                  });
-                }
+                onTap: () async {
+                  var updated = await Navigator.push<bool>(
+                  context,
+                  MaterialPageRoute(
+                    builder: (_) => ProductDiscountAddScreen(productDiscount: discount,))
+                    );
+                    if(updated == true) _loadDiscountedProducts();
+                },
             ),
-          ),
-          const SizedBox(width: 8,), 
-          ElevatedButton(onPressed: () async {
-            final added = await Navigator.push<bool>(
-              context,
-              MaterialPageRoute(builder: 
-              (context) => const ProductDiscountAddScreen(),
-              ),
-            );
-            if(added == true){
-              await _loadDiscountedProducts();
-            }
-          },
-           child: const Text('Dodaj popust'),
-           ),
-        ],
+          );
+        },
       ),
     );
   }
 
-  Future<void> _deleteDiscount(int id) async {
+  Future<void> _deleteDiscount(int id) async{
     try{
-      await _productDiscountProvider.deleteProductDiscount(id);
+      await _discountProvider.remove(id);
+      await _loadDiscountedProducts();
+    } on Exception catch (e) {
       if(!mounted) return;
-
-      setState(() {
-        discountedProducts.removeWhere((item) => item.discount.id == id,
-        );
-      });
-    }on Exception catch(e) {
-      if(!mounted) return;
-      alertBox(context, 'Error', e.toString());
+      alertBox(context, 'Greška', e.toString());
     }
   }
 }
+

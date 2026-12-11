@@ -51,6 +51,11 @@ namespace eCommerce.Services.Database
                 .HasForeignKey(pr => pr.OrderId)
                 .OnDelete(DeleteBehavior.Restrict);
 
+            modelBuilder.Entity<ProductDiscount>()
+                .HasOne(pr => pr.Product)
+                .WithMany(o => o.ProductDiscounts)
+                .HasForeignKey(pr => pr.ProductId)
+                .OnDelete(DeleteBehavior.Restrict);
             // Add any additional model configurations here
         }
     }

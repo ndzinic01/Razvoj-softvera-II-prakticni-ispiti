@@ -12,8 +12,8 @@ using eCommerce.Services.Database;
 namespace eCommerce.Services.Migrations
 {
     [DbContext(typeof(ECommerceDbContext))]
-    [Migration("20261202180532_AddProductDiscount")]
-    partial class AddProductDiscount
+    [Migration("20261210192227_Init")]
+    partial class Init
     {
         /// <inheritdoc />
         protected override void BuildTargetModel(ModelBuilder modelBuilder)

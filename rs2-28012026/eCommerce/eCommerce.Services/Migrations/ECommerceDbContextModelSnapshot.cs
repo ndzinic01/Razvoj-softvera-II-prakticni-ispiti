@@ -793,24 +793,6 @@ namespace eCommerce.Services.Migrations
                     b.HasIndex("ProductId");
 
                     b.ToTable("ProductDiscounts");
-
-                    b.HasData(
-                        new
-                        {
-                            Id = 6,
-                            Discount = 15m,
-                            FromDate = new DateTime(2026, 3, 9, 0, 0, 0, 0, DateTimeKind.Utc),
-                            ProductId = 1,
-                            ToDate = new DateTime(2030, 3, 9, 0, 0, 0, 0, DateTimeKind.Utc)
-                        },
-                        new
-                        {
-                            Id = 7,
-                            Discount = 20m,
-                            FromDate = new DateTime(2026, 3, 9, 0, 0, 0, 0, DateTimeKind.Utc),
-                            ProductId = 4,
-                            ToDate = new DateTime(2030, 3, 9, 0, 0, 0, 0, DateTimeKind.Utc)
-                        });
                 });
 
             modelBuilder.Entity("eCommerce.Services.Database.ProductReview", b =>
@@ -1354,7 +1336,7 @@ namespace eCommerce.Services.Migrations
                     b.HasOne("eCommerce.Services.Database.Product", "Product")
                         .WithMany("ProductDiscounts")
                         .HasForeignKey("ProductId")
-                        .OnDelete(DeleteBehavior.Cascade)
+                        .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
 
                     b.Navigation("Product");

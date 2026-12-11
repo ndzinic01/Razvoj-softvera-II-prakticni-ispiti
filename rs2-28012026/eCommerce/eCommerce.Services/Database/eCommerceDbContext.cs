@@ -24,7 +24,7 @@ namespace eCommerce.Services.Database
         public DbSet<OrderItem> OrderItems { get; set; }
         public DbSet<Asset> Assets { get; set; }
         public DbSet<RefreshToken> RefreshTokens { get; set; }
-        public DbSet<ProductDiscount> ProductDiscounts{ get; set; }
+        public DbSet<ProductDiscount> ProductDiscounts { get; set; }
         protected override void OnModelCreating(ModelBuilder modelBuilder)
         {
             base.OnModelCreating(modelBuilder);
@@ -32,7 +32,6 @@ namespace eCommerce.Services.Database
             CreateConfiguration(modelBuilder);
 
             CreateSeed(modelBuilder);
-
             
         }
 

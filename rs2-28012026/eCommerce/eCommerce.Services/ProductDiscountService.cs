@@ -4,7 +4,11 @@ using eCommerce.Model.SearchObjects;
 using eCommerce.Services.Database;
 using FluentValidation;
 using MapsterMapper;
-
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using System.Text;
+using System.Threading.Tasks;
 
 namespace eCommerce.Services
 {
@@ -19,6 +23,7 @@ namespace eCommerce.Services
         {
             if (search != null)
             {
+               
                 if (search.ProductId.HasValue)
                 {
                     query = query.Where(a => a.ProductId == search.ProductId.Value);

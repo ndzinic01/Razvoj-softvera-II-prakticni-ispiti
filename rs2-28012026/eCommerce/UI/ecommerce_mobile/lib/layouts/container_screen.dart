@@ -54,6 +54,7 @@ class _ContainerScreenState extends State<ContainerScreen> {
     CategoryListScreen(),
     CartListScreen(onGoToHome: () => _onItemTapped(0)),
     ProfileScreen(),
+    
   ];
 
   void _onItemTapped(int index) {
@@ -72,11 +73,10 @@ class _ContainerScreenState extends State<ContainerScreen> {
         type: BottomNavigationBarType.fixed,
         items: <BottomNavigationBarItem>[
           const BottomNavigationBarItem(icon: Icon(Icons.home), label: 'Home'),
-
-          const BottomNavigationBarItem(icon: Icon(Icons.local_offer),
-          label: 'Popusti'
+          const BottomNavigationBarItem(
+            icon: Icon(Icons.discount),
+            label: 'Discount',
           ),
-
           const BottomNavigationBarItem(
             icon: Icon(Icons.category),
             label: 'Categories',

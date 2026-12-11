@@ -15,7 +15,6 @@ namespace eCommerce.Services.Database
             SeedRoles(modelBuilder);
             SeedUsers(modelBuilder);
             SeedUserRoles(modelBuilder);
-            SeedProductDiscounts(modelBuilder);
         }
 
         private void SeedProductTypes(ModelBuilder modelBuilder)
@@ -764,27 +763,5 @@ namespace eCommerce.Services.Database
                 }
             );
         }
-        private void SeedProductDiscounts(ModelBuilder modelBuilder)
-        {
-            modelBuilder.Entity<ProductDiscount>().HasData(
-                new
-                {
-                    Id = 6,
-                    ProductId = 1,
-                    Discount = 15m,
-                    FromDate = new DateTime(2026, 3, 9, 0, 0, 0, DateTimeKind.Utc),
-                    ToDate = new DateTime(2030, 3, 9, 0, 0, 0, DateTimeKind.Utc)
-                },
-                new
-                {
-                    Id = 7,
-                    ProductId = 4,
-                    Discount = 20m,
-                    FromDate = new DateTime(2026, 3, 9, 0, 0, 0, DateTimeKind.Utc),
-                    ToDate = new DateTime(2030, 3, 9, 0, 0, 0, DateTimeKind.Utc)
-                }
-            );
-        }
-
     }
 }
