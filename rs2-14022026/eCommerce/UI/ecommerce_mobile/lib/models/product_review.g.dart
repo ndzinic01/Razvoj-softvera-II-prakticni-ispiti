@@ -8,14 +8,15 @@ part of 'product_review.dart';
 
 ProductReview _$ProductReviewFromJson(Map<String, dynamic> json) =>
     ProductReview(
-      id: (json['id'] as num).toInt(),
-      rating: (json['rating'] as num).toInt(),
-      comment: json['comment'] as String,
-      createdAt: DateTime.parse(json['createdAt'] as String),
-      userId: (json['userId'] as num).toInt(),
-      reviewerDisplayName: json['reviewerDisplayName'] as String,
+      id: (json['id'] as num?)?.toInt(),
+      rating: (json['rating'] as num?)?.toInt(),
+      comment: json['comment'] as String?,
+      createdAt: json['createdAt'] == null
+          ? null
+          : DateTime.parse(json['createdAt'] as String),
+      userId: (json['userId'] as num?)?.toInt(),
+      reviewerDisplayName: json['reviewerDisplayName'] as String?,
       productId: (json['productId'] as num?)?.toInt(),
-      orderId: (json['orderId'] as num?)?.toInt(),
     );
 
 Map<String, dynamic> _$ProductReviewToJson(ProductReview instance) =>
@@ -23,9 +24,8 @@ Map<String, dynamic> _$ProductReviewToJson(ProductReview instance) =>
       'id': instance.id,
       'rating': instance.rating,
       'comment': instance.comment,
-      'createdAt': instance.createdAt.toIso8601String(),
+      'createdAt': instance.createdAt?.toIso8601String(),
       'userId': instance.userId,
       'reviewerDisplayName': instance.reviewerDisplayName,
       'productId': instance.productId,
-      'orderId': instance.orderId,
     };

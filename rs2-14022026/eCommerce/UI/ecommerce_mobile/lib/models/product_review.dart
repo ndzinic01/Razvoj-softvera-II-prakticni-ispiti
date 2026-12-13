@@ -4,24 +4,22 @@ part 'product_review.g.dart';
 
 @JsonSerializable()
 class ProductReview {
-  final int id;
-  final int rating;
-  final String comment;
-  final DateTime createdAt;
-  final int userId;
-  final String reviewerDisplayName;
+  final int? id;
+  final int? rating;
+  final String? comment;
+  final DateTime? createdAt;
+  final int? userId;
+  final String? reviewerDisplayName;
   final int? productId;
-  final int? orderId;
 
   ProductReview({
-    required this.id,
-    required this.rating,
-    required this.comment,
-    required this.createdAt,
-    required this.userId,
-    required this.reviewerDisplayName,
-    required this.productId,
-    this.orderId,
+     this.id,
+     this.rating,
+     this.comment,
+     this.createdAt,
+     this.userId,
+     this.reviewerDisplayName,
+     this.productId,
   });
 
   factory ProductReview.fromJson(Map<String, dynamic> json) =>

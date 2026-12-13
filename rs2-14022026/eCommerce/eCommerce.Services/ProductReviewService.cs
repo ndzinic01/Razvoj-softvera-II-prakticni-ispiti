@@ -86,44 +86,25 @@ public class ProductReviewService
 
     public override async Task<ProductReviewResponse> InsertAsync(ProductReviewInsertRequest request)
     {
-        
-
         var validationResult = await _insertValidator.ValidateAsync(request);
         if (!validationResult.IsValid)
         {
             var errors = validationResult.Errors.Select(e => _mapper.Map<ValidationFailure>(e));
             throw new FluentValidation.ValidationException(errors);
         }
-
-        var userExists = await _dbContext.Users
-            .AnyAsync(u => u.Id == request.UserId);
-
-        if (!userExists)
-        {
-            throw new ClinetException("User not found.");
-        }
-
-        var productExists = await _dbContext.Products
-        .AnyAsync(p => p.Id == request.ProductId);
-
-        if (!productExists)
-        {
-            throw new ClinetException("Product not found.");
-        }
-
+       
         var duplicate = await _dbContext.ProductReviews.AnyAsync(r =>
             r.UserId == request.UserId && r.ProductId == request.ProductId);
 
         if (duplicate)
         {
-            throw new ClinetException("This user has already reviewed this product.");
+            throw new ClinetException("You have already reviewed this product.");
         }
 
         var review = new ProductReview
         {
             UserId = request.UserId,
             ProductId = request.ProductId,
-            OrderId = null,
             Rating = request.Rating,
             Comment = request.Comment?.Trim() ?? string.Empty,
             IsApproved = true,

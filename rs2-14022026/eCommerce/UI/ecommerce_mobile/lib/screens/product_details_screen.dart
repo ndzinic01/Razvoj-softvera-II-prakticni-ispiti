@@ -185,21 +185,21 @@ class _ProductDetailsScreenState extends State<ProductDetailsScreen> {
                         child: ListTile(
                           title: Row(
                             children: [
-                              Text(r.reviewerDisplayName),
+                              Text(r.reviewerDisplayName ?? ''),
                               SizedBox(width: 8),
-                              ...List.generate(
-                                5,
-                                (i) => Icon(
-                                  i < r.rating ? Icons.star : Icons.star_border,
-                                  size: 16,
-                                  color: Colors.amber,
-                                ),
-                              ),
+                              //...List.generate(
+                                //5,
+                               // (i) => Icon(
+                                 // i < r.rating ? Icons.star : Icons.star_border,
+                                  //size: 16,
+                                  //color: Colors.amber,
+                                //),
+                              //),
                             ],
                           ),
                           subtitle: Padding(
                             padding: const EdgeInsets.only(top: 8),
-                            child: Text(r.comment),
+                            child: Text(r.comment ?? ''),
                           ),
                         ),
                       ),

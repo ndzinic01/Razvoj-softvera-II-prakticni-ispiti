@@ -6,7 +6,6 @@ import 'package:ecommerce_mobile/screens/profile_settings_screen.dart';
 import 'package:ecommerce_mobile/utils/utils_widgets.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
-
 import '../main.dart' hide alertBox;
 import '../models/user.dart';
 import '../providers/user_provider.dart';
@@ -120,7 +119,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
             ),
             ListTile(
               leading: Icon(Icons.reviews),
-              title: Text("Your reviews"),
+              title: Text("Recenzije"),
               onTap: () {
                 Navigator.push(
                   context,

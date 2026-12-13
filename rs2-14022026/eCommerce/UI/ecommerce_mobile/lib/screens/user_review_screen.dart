@@ -125,21 +125,21 @@ class _UserReviewScreenState extends State<UserReviewScreen> {
             child: ListTile(
               title: Row(
                 children: [
-                  Text(review.reviewerDisplayName),
+                  Text(review.reviewerDisplayName ?? ''),
                   SizedBox(width: 8),
-                  ...List.generate(
+                  /*...List.generate(
                     5,
                     (i) => Icon(
-                      i < review.rating ? Icons.star : Icons.star_border,
+                      i < review.rating  ? Icons.star : Icons.star_border,
                       size: 16,
                       color: Colors.amber,
                     ),
-                  ),
+                  ),*/
                 ],
               ),
               subtitle: Padding(
                 padding: const EdgeInsets.only(top: 8),
-                child: Text(review.comment),
+                child: Text(review.comment ?? ''),
               ),
             ),
           );

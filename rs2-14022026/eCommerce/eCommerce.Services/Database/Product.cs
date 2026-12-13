@@ -55,7 +55,7 @@ namespace eCommerce.Services.Database
         public ICollection<ProductCategory> ProductCategories { get; set; } = new List<ProductCategory>();
         
         // Navigation property for product reviews
-        public ICollection<ProductReview> Reviews { get; set; } = new List<ProductReview>();
+        public ICollection<ProductReview> ProductReviews { get; set; } = new List<ProductReview>();
         
         // Navigation property for order items
         public ICollection<OrderItem> OrderItems { get; set; } = new List<OrderItem>();
@@ -65,6 +65,5 @@ namespace eCommerce.Services.Database
 
         [MaxLength(1000)]
         public string ProductState { get; set; } = string.Empty;
-
     }
 } 

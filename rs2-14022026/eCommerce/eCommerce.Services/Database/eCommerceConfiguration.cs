@@ -46,21 +46,15 @@ namespace eCommerce.Services.Database
                .OnDelete(DeleteBehavior.Cascade);
 
             modelBuilder.Entity<ProductReview>()
-                .HasOne(pr => pr.Order)
+                .HasOne(pr => pr.Product)
                 .WithMany(o => o.ProductReviews)
-                .HasForeignKey(pr => pr.OrderId)
+                .HasForeignKey(pr => pr.ProductId)
                 .OnDelete(DeleteBehavior.Restrict);
 
             modelBuilder.Entity<ProductReview>()
                 .HasOne(pr => pr.User)
                 .WithMany(o => o.ProductReviews)
                 .HasForeignKey(pr => pr.UserId)
-                .OnDelete(DeleteBehavior.Restrict);
-
-            modelBuilder.Entity<ProductReview>()
-                .HasOne(pr => pr.Product)
-                .WithMany(o => o.Reviews)
-                .HasForeignKey(pr => pr.ProductId)
                 .OnDelete(DeleteBehavior.Restrict);
 
             // Add any additional model configurations here

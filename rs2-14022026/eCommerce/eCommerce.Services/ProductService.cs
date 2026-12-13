@@ -139,7 +139,7 @@ public class ProductService : BaseReadService<Product, ProductResponse, ProductS
     {
         var entity = await _dbContext.Products
             .AsNoTracking()
-            .Include(p => p.Reviews.Where(r => r.IsApproved))
+            .Include(p => p.ProductReviews.Where(r => r.IsApproved))
             .ThenInclude(r => r.User)
             .Include(p => p.ProductType)
             .Include(p => p.UnitOfMeasure)

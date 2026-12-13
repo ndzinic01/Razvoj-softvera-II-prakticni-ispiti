@@ -808,28 +808,6 @@ namespace eCommerce.Services.Migrations
                     b.HasIndex("UserId");
 
                     b.ToTable("ProductReviews");
-
-                    b.HasData(
-                        new
-                        {
-                            Id = 106,
-                            Comment = "Dobar proizvod.",
-                            CreatedAt = new DateTime(2026, 3, 9, 0, 0, 0, 0, DateTimeKind.Utc),
-                            IsApproved = true,
-                            ProductId = 7,
-                            Rating = 4,
-                            UserId = 5
-                        },
-                        new
-                        {
-                            Id = 107,
-                            Comment = "Nije loš proizvod.",
-                            CreatedAt = new DateTime(2026, 3, 10, 0, 0, 0, 0, DateTimeKind.Utc),
-                            IsApproved = true,
-                            ProductId = 8,
-                            Rating = 3,
-                            UserId = 5
-                        });
                 });
 
             modelBuilder.Entity("eCommerce.Services.Database.ProductType", b =>
@@ -1336,13 +1314,13 @@ namespace eCommerce.Services.Migrations
                     b.HasOne("eCommerce.Services.Database.Product", "Product")
                         .WithMany("Reviews")
                         .HasForeignKey("ProductId")
-                        .OnDelete(DeleteBehavior.Restrict)
+                        .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
 
                     b.HasOne("eCommerce.Services.Database.User", "User")
-                        .WithMany("ProductReviews")
+                        .WithMany()
                         .HasForeignKey("UserId")
-                        .OnDelete(DeleteBehavior.Restrict)
+                        .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
 
                     b.Navigation("Order");
@@ -1431,8 +1409,6 @@ namespace eCommerce.Services.Migrations
 
             modelBuilder.Entity("eCommerce.Services.Database.User", b =>
                 {
-                    b.Navigation("ProductReviews");
-
                     b.Navigation("RefreshTokens");
 
                     b.Navigation("UserRoles");

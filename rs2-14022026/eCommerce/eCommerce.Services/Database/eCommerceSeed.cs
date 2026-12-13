@@ -1,4 +1,4 @@
-using eCommerce.Services.ProductStateMachine;
+﻿using eCommerce.Services.ProductStateMachine;
 using Microsoft.EntityFrameworkCore;
 
 namespace eCommerce.Services.Database
@@ -15,7 +15,7 @@ namespace eCommerce.Services.Database
             SeedRoles(modelBuilder);
             SeedUsers(modelBuilder);
             SeedUserRoles(modelBuilder);
-            SeedProductReview(modelBuilder);
+            SeedProductReviews(modelBuilder);
         }
 
         private void SeedProductTypes(ModelBuilder modelBuilder)
@@ -764,34 +764,41 @@ namespace eCommerce.Services.Database
                 }
             );
         }
-        private void SeedProductReview(ModelBuilder modelBuilder)
+        private void SeedProductReviews(ModelBuilder modelBuilder)
         {
             modelBuilder.Entity<ProductReview>().HasData(
+
                 new
                 {
-                    Id = 106,
-                    Rating = 4,
-                    Comment = "Dobar proizvod.",
-                    CreatedAt = new DateTime(2026, 3, 9, 0, 0, 0, DateTimeKind.Utc),
-                    UserId = 5,
+                    Id = 100,
+                    Range = 4,
+                    Comment = "Odličan proizvod",
+                    CreatedAt = new DateTime(2026, 12, 12, 0, 0, 0, DateTimeKind.Utc),
+                    UserId = 4,
                     ProductId = 7,
-                    OrderId = (int?)null,
                     IsApproved = true,
-
                 },
-                new
-                {
-                    Id = 107,
-                    Rating = 3,
-                    Comment = "Nije lo� proizvod.",
-                    CreatedAt = new DateTime(2026, 3, 10, 0, 0, 0, DateTimeKind.Utc),
-                    UserId = 5,
-                    ProductId = 8,
-                    OrderId = (int?)null,
-                    IsApproved = true,
-                }
-
-                );
+                 new
+                 {
+                     Id = 101,
+                     Range = 5,
+                     Comment = "Odličan proizvod",
+                     CreatedAt = new DateTime(2026, 12, 12, 0, 0, 0, DateTimeKind.Utc),
+                     UserId = 5,
+                     ProductId = 7,
+                     IsApproved = true,
+                 },
+                   new
+                   {
+                       Id = 103,
+                       Range = 2,
+                       Comment = "Nisam zadovoljna proizvodom.",
+                       CreatedAt = new DateTime(2026, 12, 12, 0, 0, 0, DateTimeKind.Utc),
+                       UserId = 4,
+                       ProductId = 8,
+                       IsApproved = true,
+                   }
+             );
         }
     }
 }

@@ -5,228 +5,209 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import '../models/product.dart';
 import '../models/product_review.dart';
-import '../providers/auth_provider.dart';
 import '../providers/product_review_provider.dart';
 import '../utils/utils_widgets.dart';
 
-
-class ReviewWithProduct {
-  final ProductReview review;
-  final Product product;
-
-  ReviewWithProduct({
-    required this.review, 
-    required this.product});
-}
-
 class ProductReviewListScreen extends StatefulWidget {
-
-  const ProductReviewListScreen({
-    super.key
-  });
-  
+  const ProductReviewListScreen({super.key});
 
   @override
   State<ProductReviewListScreen> createState() => _ProductReviewListScreenState();
 }
 
 class _ProductReviewListScreenState extends State<ProductReviewListScreen> {
-  late ProductReviewProvider _reviewProvider;
+  late ProductReviewProvider _productReviewProvider;
   late ProductProvider _productProvider;
 
-  List<ReviewWithProduct> reviews = [];
+  List<Product> products = [];
+  List<ProductReview> productReviews = [];
   bool isLoading = true;
   String searchText = '';
-
-  int? get currentUserId => int.tryParse(AuthProvider.accessTokenDecoded?['Id']?.toString() ?? '');
+  
 
   @override
   void initState() {
     // TODO: implement initState
     super.initState();
 
-    _reviewProvider = context.read<ProductReviewProvider>();
-    
-    _productProvider = context.read<ProductProvider>();
-
-    _loadReviews();
+    _productReviewProvider = context.read<ProductReviewProvider>();
+     _productProvider = context.read<ProductProvider>();
+    initData();
   }
 
-  Future<void> _loadReviews() async {
+  Future<void> initData() async {
     try {
-      var result = await _reviewProvider.get(
+      final rewiewsResult = await _productReviewProvider.get();
+      final reviews = rewiewsResult.items??[];
+
+      final productsResult = await _productProvider.get(
         filter: {
-          'page': 1, 'pageSize': 100
+          'includeAssets': true,
         },
       );
+      final allProducts = productsResult.items ?? [];
 
-      final loaded = <ReviewWithProduct>[];
-
-      for (final review in result.items ?? []) {
-      final product = await _productProvider.getById(review.productId);
-      loaded.add(ReviewWithProduct(review: review, product: product));
-      }
-
-      if (!mounted) return;
-
-      
+    if(!mounted) return;
       setState(() {
-        reviews = loaded;
+        productReviews = reviews;
+        products = allProducts;
         isLoading = false;
       });
-    } on Exception catch (e) {
-      if (!mounted) return;
-      setState(() => isLoading = false);
+    }  catch (e) {
+      if(!mounted) return;
+      setState(() {
+        isLoading = false;
+      });
       alertBox(context, 'Error', e.toString());
     }
+  }
+
+  double get averageRating {
+    final visibleReviews = filteredReviews;
+
+    if(visibleReviews.isEmpty) return 0;
+
+    final total = visibleReviews.fold<int>(
+      0,
+      (sum, review) => sum + (review.rating ?? 0),
+      );
+    return total / visibleReviews.length;
   }
 
   @override
   Widget build(BuildContext context) {
     return MasterScreen(
-      title: "Recenzije proizvoda",
+      title: "Recenzije",
       child: Column(
         children: [
           _buildSearch(),
-          Expanded(child: isLoading  
-          ? Center(child: CircularProgressIndicator()) 
-          : _buildReviewList()
-         ),
-         Padding(padding: const EdgeInsets.all(12),
-         child: Text(
-          visibleReviews.isEmpty
-          ? 'Nema ocjena'
-          : 'Prosječna ocjena: ${_averageRating.toStringAsFixed(1)} /5',
-          ),
-         ),
+          SizedBox(height: 20,),
+          isLoading ? CircularProgressIndicator() : 
+          buildProductReviewList(),
+
+        if(!isLoading)
+        Padding(padding: const EdgeInsets.all(16),
+        child: Text('Prosječna ocjena: ${averageRating.toStringAsFixed(2)}'),
+        
+        )
         ],
       ),
     );
   }
 
-  List<ReviewWithProduct> get visibleReviews {
-    final query = searchText.trim().toLowerCase();
-
-    if(query.isEmpty)  return reviews;
-
-    return reviews.where((item) {
-      return (item.product.name ?? '').toLowerCase().contains(query);
-    }).toList();
-  }
-  Widget _buildSearch() {
+  Padding _buildSearch() {
     return Padding(
           padding: const EdgeInsets.all(8.0),
           child: Row(
             children: [
               Expanded(
                 child: TextField(
-                  decoration: const InputDecoration(
-                    labelText: 'Pretraži naziv proizvoda',
-                    prefixIcon: Icon(Icons.search), 
+                  decoration: InputDecoration(
+                    labelText: 'Unesite naziv proizvoda',
+                    icon: Icon(Icons.search)
                   ),
-                  onChanged: (value) {
+                  onChanged:(value) {
                     setState(() {
                       searchText = value;
                     });
                   },
                 ),
               ),
-              const SizedBox(width: 8),
-              ElevatedButton(onPressed: () async {
-                final added = await Navigator.push<bool>(
-                  context, 
-                  MaterialPageRoute(builder: (context) => const ProductReviewAddScreen(),
-                  )
-                );
-                if(!mounted) return;
-                if(added == true) {
-                  await _loadReviews();
-                }      
-              }, child: const Text('Dodaj recenziju'),
-              ),
+              SizedBox(width: 10),
+              ElevatedButton(onPressed: () async{
+                var added = await Navigator.push(
+                  context,
+                  MaterialPageRoute(
+                    builder: (_) => ProductReviewAddScreen())
+                    );
+                  if(added) initData();
+              }, child: Text("Dodaj recenziju"))
             ],
           ),
         );
-        
   }
 
-  Widget _buildReviewList() {
-    final items = visibleReviews;
-
-    if(items.isEmpty) {
-      return const Center(child: Text('Nema recenzija'));
-    }
-
-    return ListView.builder(
-      itemCount: items.length,
-      itemBuilder: (context, index){
-        final item = items[index];
-        final review = item.review;
-        final product = item.product;
-
-        return Card(
-          child: ListTile(
-            leading: SizedBox(
-              width: 60,
-              height: 60,
-              child: product.assets.isNotEmpty &&
-              product.assets.first.base64Content != null
-              ? imageFromBase64String(product.assets.first.base64Content!)
-              : placeholderImage(),
-            ),
-            title: Text(product.name ?? 'Bez naziva'),
-            subtitle: Text(
-            '\$${(product.price ?? 0).toStringAsFixed(2)}\n'
-            '${review.reviewerDisplayName} · ${review.rating}/5\n'
-            '${review.comment}\n'
-            '${review.createdAt.toLocal().toString().split('.').first}',
-          ),
-          trailing: review.userId == currentUserId
-          ? IconButton(
-            icon: const Icon(Icons.delete),
-            onPressed: () => _deleteReview(review.id),
-            )
-            : null,
-            onTap: review.userId == currentUserId
-            ? () async {
-              final updated = await Navigator.push<bool>(
-                context,
-                MaterialPageRoute(builder: (_) => ProductReviewAddScreen(review: review),
+  Expanded buildProductReviewList() {
+    return Expanded(
+      child: ListView.builder(
+        itemCount: filteredReviews.length,
+        itemBuilder: (context, index) {
+          final review = filteredReviews[index];
+          final product = products.firstWhere(
+            (p) => p.id == review.productId);
+          
+          return Card(
+            margin: const EdgeInsets.only(bottom: 8),
+            child: 
+            ListTile(
+              leading: 
+                  SizedBox(
+                      height: 60,
+                      width: 60,
+                      child: product.assets.firstOrNull != null
+                        ? imageFromBase64String(product.assets[0].base64Content!,)
+                        : placeholderImage(),
+                      ),
+              
+              title: Text(product.name ?? ''),
+                  
+              subtitle: Padding(
+                padding: const EdgeInsets.only(top: 8),
+                child: 
+                Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [ 
+                    Text('Cijena: ${product.price}'),
+                    Text('Korisnik: ${review.reviewerDisplayName}'),
+                    Text('Ocjena: ${review.rating}'),
+                    Text('Komentar: ${review.comment}'),
+                    Text('Datum: ${review.createdAt}'),
+                  ],
                 ),
-              );
-              if(!mounted) return;
-              if(updated == true){
-                await _loadReviews();
-              }
-            } : null,
-          ),
-        );
-      });
+              ),
+              trailing: IconButton(
+                icon: Icon(Icons.delete),
+                onPressed: () => deleteReview(review),),
+              
+              onTap: () async {
+                var updated = await Navigator.push(
+                  context,
+                  MaterialPageRoute(
+                    builder: (_) => ProductReviewAddScreen(productReview: review,))
+                    );
+                  if(updated) initData();
+              },
+            ),
+          );
+        },
+      ),
+    );
   }
 
-  Future<void> _deleteReview(int id) async {
+  Future<void> deleteReview(ProductReview review) async{
+    if(review.id == null) return;
+
     try{
-      await _reviewProvider.remove(id);
+      await _productReviewProvider.remove(review.id!);
 
       if(!mounted) return;
       setState(() {
-        reviews.removeWhere((item) => item.review.id == id);
+        productReviews.removeWhere((item) => item.id == review.id);
       });
-    } on Exception catch (e) {
+    } on Exception catch (e){
       if(!mounted) return;
       alertBox(context, 'Greška', e.toString());
     }
   }
+  List<ProductReview> get filteredReviews {
+    final query = searchText.trim().toLowerCase();
 
-  double get _averageRating {
-    final items = visibleReviews;
-    if(items.isEmpty) return 0;
-
-    final total = items.fold<int>(
-      0,
-      (sum, item) => sum + item.review.rating,
-    );
-
-    return total/items.length;
+    return productReviews.where((review) {
+      final product = products.firstWhere((p) => p.id == review.productId,
+      );
+    
+    return (product.name ?? '').toLowerCase().contains(query);
+    }).toList();
   }
+  
 }
